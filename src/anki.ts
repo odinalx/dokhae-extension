@@ -138,7 +138,7 @@ async function addOneCard(
     Vocab: esc(normal),
     'Vocab-English': esc(gloss),
     'Vocab-Sound': wordSound,
-    'Vocab-Dic1': `https://ko.dict.naver.com/#/search?range=all&query=${dq}`,
+    'Vocab-Dic1': `https://dict.naver.com/frkodict/#/search?query=${dq}`,
     'Vocab-Dic2': `https://korean.dict.naver.com/koendict/#/search?range=all&query=${dq}`,
     'Vocab-Dic3': `https://dic.daum.net/search.do?q=${dq}`,
     'Vocab-Dic4': `https://krdict.korean.go.kr/eng/dicSearch/search?nation=eng&nationCode=6&ParaWordNo=&mainSearchWord=${dq}`,
