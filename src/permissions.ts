@@ -22,22 +22,26 @@ export function neededOrigins(): string[] {
 }
 
 /**
- * Origins only a content script asks for (Netflix and YouTube), as host patterns
- * ("https://www.netflix.com/*"). Those already covered by a host permission
- * (the connect page on the site) are left out.
+ * The match patterns only a content script asks for (the video sites), as
+ * the manifest writes them: "https://www.amazon.fr/gp/video/*" stays that,
+ * because the browser grants exactly the pattern and nothing wider. Widened
+ * to "https://www.amazon.fr/*", `permissions.contains` answered false on
+ * Chrome and `permissions.request` refused an origin the manifest never
+ * declared, so the options page kept saying the video sites were not
+ * allowed. Patterns on a host already in host_permissions (the connect page
+ * on the site) are left out.
  */
 export function contentScriptOrigins(manifest: ManifestLike): string[] {
   const hosts = new Set(manifest.host_permissions ?? []);
-  const origins = new Set<string>();
+  const patterns = new Set<string>();
   for (const script of manifest.content_scripts ?? []) {
     for (const match of script.matches ?? []) {
       const m = /^(https?|\*):\/\/([^/]+)\//.exec(match);
       if (!m) continue;
-      const origin = `${m[1]}://${m[2]}/*`;
-      if (!hosts.has(origin)) origins.add(origin);
+      if (!hosts.has(`${m[1]}://${m[2]}/*`)) patterns.add(match);
     }
   }
-  return [...origins];
+  return [...patterns];
 }
 
 function featureOrigins(): string[] {
