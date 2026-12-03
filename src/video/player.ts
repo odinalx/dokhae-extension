@@ -15,6 +15,7 @@ import {
   posLabel,
   renderResults,
   setPanelError,
+  setPanelStatus,
 } from '../panel';
 import { CueHistory, type Cue } from './cues';
 import { LineAnalyzer, type Outcome } from './lines';
@@ -95,6 +96,8 @@ export class VideoSubtitles {
   private lastTitle = '';
   /** Words already opened here (line, word): opening one again is free. */
   private openedWords = new Set<string>();
+  /** Bumped on every word click: an answer for an older click is dropped. */
+  private wordClick = 0;
   private lines = new LineAnalyzer(askBackground);
   private readonly hintKey: string;
   private readonly translationKey: string;
@@ -426,11 +429,15 @@ export class VideoSubtitles {
    * A free account spends one of its daily analyses on each word it opens
    * (the line itself was analysed for free). A subscriber's answer comes
    * from the background's cached access, without a request.
+   *
+   * The video pauses and the panel opens on the click itself, and only then
+   * is the word counted: waiting for that answer first let the video run on,
+   * the line change under the reader, and a second click show the first
+   * word's card (or none) once both answers came back.
    */
   async openWord(shown: Shown, analysis: AnalysisResult, index: number) {
+    const click = ++this.wordClick;
     const opened = `${index}\u0000${analysis.text}`;
-    const refusal = this.openedWords.has(opened) ? null : await spendWord();
-    if (!refusal) this.openedWords.add(opened);
     const video = this.video();
     if (video && !video.paused) {
       video.pause();
@@ -455,6 +462,14 @@ export class VideoSubtitles {
     });
     this.switchingPanel = false;
     shieldFromPlayer(panel.host);
+    let refusal: Awaited<ReturnType<typeof spendWord>> = null;
+    if (!this.openedWords.has(opened)) {
+      setPanelStatus(panel, 'Ouverture du mot…');
+      refusal = await spendWord();
+      // Another word was clicked meanwhile: its own panel has taken over.
+      if (click !== this.wordClick || openPanel() !== panel) return;
+      if (!refusal) this.openedWords.add(opened);
+    }
     // The example is the subtitle as shown, not the server's cleaned copy.
     // A line still growing is shown with the analysis of its start: the
     // example (and its translation) is that start, not the longer line.
