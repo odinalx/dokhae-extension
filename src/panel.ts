@@ -463,7 +463,7 @@ function showWordPopover(shadow: ShadowRoot, anchor: HTMLElement, info: WordInfo
       <button class="btn btn-ink pop-flash">${ICON.plus}<span>Ajouter au deck</span></button>
       <div class="pop-note" role="status" aria-live="polite"></div>
     </div>
-    <a class="pop-naver" target="_blank" rel="noreferrer" href="https://korean.dict.naver.com/koendict/#/search?range=all&query=${encodeURIComponent(info.infinitive || info.base || info.surface)}">
+    <a class="pop-naver" target="_blank" rel="noreferrer" href="https://dict.naver.com/frkodict/#/search?query=${encodeURIComponent(info.infinitive || info.base || info.surface)}">
       ${ICON.external}<span>Ouvrir dans le dictionnaire Naver</span>
     </a>
   `;
