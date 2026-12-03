@@ -437,7 +437,8 @@ export class VideoSubtitles {
    */
   async openWord(shown: Shown, analysis: AnalysisResult, index: number) {
     const click = ++this.wordClick;
-    const opened = `${index}\u0000${analysis.text}`;
+    // A free account pays for a line once: its other words are then free.
+    const opened = analysis.text;
     const video = this.video();
     if (video && !video.paused) {
       video.pause();
@@ -458,6 +459,7 @@ export class VideoSubtitles {
       cardSource: () => ({
         source: this.site.cardSourceLabel(this.site.readTitle(document) || this.lastTitle),
         sourceUrl: id ? this.site.watchUrl(id, at) : location.href,
+        fromVideo: true,
       }),
     });
     this.switchingPanel = false;
@@ -465,7 +467,7 @@ export class VideoSubtitles {
     let refusal: Awaited<ReturnType<typeof spendWord>> = null;
     if (!this.openedWords.has(opened)) {
       setPanelStatus(panel, 'Ouverture du mot…');
-      refusal = await spendWord();
+      refusal = await spendWord(analysis.text);
       // Another word was clicked meanwhile: its own panel has taken over.
       if (click !== this.wordClick || openPanel() !== panel) return;
       if (!refusal) this.openedWords.add(opened);
@@ -554,9 +556,9 @@ export class VideoSubtitles {
 }
 
 /** Ask the background to count a word opened by a free account; null when allowed. */
-async function spendWord(): Promise<{ message: string; reason?: AccessReason } | null> {
+async function spendWord(line: string): Promise<{ message: string; reason?: AccessReason } | null> {
   const resp = (await browser.runtime
-    .sendMessage({ type: 'FREE_WORD' } satisfies ExtensionMessage)
+    .sendMessage({ type: 'FREE_WORD', line } satisfies ExtensionMessage)
     .catch(() => undefined)) as ExtensionMessage | undefined;
   if (resp?.type !== 'FREE_WORD_RESULT') {
     return { message: 'L’extension a été mise à jour. Actualise la page et réessaie.' };

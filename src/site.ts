@@ -168,12 +168,16 @@ export async function analyzeOnSite(
 }
 
 /**
- * POST /api/free/word: a free account opens a word under a video, which
- * spends one of its daily analyses. `left` is null for a subscriber (never
+ * POST /api/free/word: a free account opens a word under a video. With its
+ * line, the line is what spends one of the daily analyses, once a day: its
+ * other words are then free. `left` is null for a subscriber (never
  * counted); a spent allowance throws free_limit_reached.
  */
-export async function spendFreeWord(token: string): Promise<number | null> {
-  const body = (await request(token, '/api/free/word', { method: 'POST', body: '{}' })) as { left?: unknown };
+export async function spendFreeWord(token: string, line?: string): Promise<number | null> {
+  const body = (await request(token, '/api/free/word', {
+    method: 'POST',
+    body: JSON.stringify(line ? { line } : {}),
+  })) as { left?: unknown };
   return typeof body.left === 'number' ? body.left : null;
 }
 
@@ -220,6 +224,7 @@ function toWordInput(card: AnkiCardDraft) {
     example: card.sentence,
     exampleTranslation: card.sentenceTranslation,
     source: card.source || 'Dokhae Extension',
+    ...(card.fromVideo ? { kind: 'line' } : {}),
     // Only web pages: a local file or an extension page is no link to share.
     // Cut short, an address is a broken link: past the site's 500-character
     // limit it is simply left out.

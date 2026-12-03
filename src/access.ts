@@ -178,7 +178,7 @@ export function lockReason(e: unknown): AccessReason | undefined {
   if (e instanceof AccessLockedError) return e.reason;
   if (e instanceof SiteApiError) {
     if (e.code === 'subscription_required') return 'not-subscribed';
-    if (e.code === 'free_limit_reached') return 'free-limit';
+    if (e.code === 'free_limit_reached' || e.code === 'free_words_reached') return 'free-limit';
     if (e.status === 401) return 'invalid-token';
   }
   return undefined;
