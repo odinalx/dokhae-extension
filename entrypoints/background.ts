@@ -229,7 +229,7 @@ export default defineBackground(() => {
           }
           if (!access.ok) throw lockError(access);
           const { siteToken } = await getSettings();
-          const left = await spendFreeWord(siteToken);
+          const left = await spendFreeWord(siteToken, message.line);
           if (left !== null) await noteFreeLeft(left);
           sendResponse({ type: 'FREE_WORD_RESULT', ok: true } satisfies ExtensionMessage);
         } catch (e) {
@@ -467,6 +467,15 @@ export default defineBackground(() => {
                   sentNow: true, target,
                 } satisfies ExtensionMessage);
               } catch (e) {
+                // Today's video words are kept: waiting in the queue would only
+                // send it past the limit later, so say so and keep nothing.
+                if (e instanceof SiteApiError && e.code === 'free_words_reached') {
+                  sendResponse({
+                    type: 'ANKI_ADD_DONE', ok: false, queued: (await getQueue()).length,
+                    sentNow: false, target, message: e.message, reason: lockReason(e),
+                  } satisfies ExtensionMessage);
+                  return;
+                }
                 // A card the site rejects as invalid would fail forever: don't keep it.
                 if (isRejectedCard(e)) {
                   sendResponse({

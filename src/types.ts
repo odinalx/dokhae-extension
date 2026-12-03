@@ -81,6 +81,7 @@ export interface AnkiCardDraft {
   sentenceTranslation: string; // its translation
   source?: string;             // where the word was captured (page hostname)
   sourceUrl?: string;          // the page itself, linked from the site
+  fromVideo?: boolean;         // taken from video subtitles: a free account keeps 5 a day
   addedAt: number;             // timestamp
 }
 
@@ -184,6 +185,8 @@ export interface AnalyzeTextRequest {
 // spends one of its daily analyses. Answers FREE_WORD_RESULT.
 export interface FreeWordRequest {
   type: 'FREE_WORD';
+  /** The video line the word belongs to: a line is counted once a day, its other words are free. */
+  line?: string;
 }
 export interface FreeWordResult {
   type: 'FREE_WORD_RESULT';

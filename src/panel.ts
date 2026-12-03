@@ -24,7 +24,7 @@ export interface PanelOptions {
   /** Called once the panel is gone, whatever closed it. */
   onClose?: () => void;
   /** What a saved card records as its origin. Defaults to this page. */
-  cardSource?: () => { source: string; sourceUrl: string };
+  cardSource?: () => { source: string; sourceUrl: string; fromVideo?: boolean };
 }
 
 let panelOptions: PanelOptions = {};
